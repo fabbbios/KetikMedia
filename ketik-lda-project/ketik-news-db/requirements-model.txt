@@ -1,0 +1,4 @@
+# Opsional: dibutuhkan halaman "Prediksi Topik" (model LDA dilayani di aplikasi).
+gensim>=4.3
+Sastrawi>=1.0.1
+numpy>=1.26

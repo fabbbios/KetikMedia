@@ -1,0 +1,66 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Ketik LDA application",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"call",
+				"ketik-lda-project\\ketik-news-db\\jalankan_aplikasi.bat"
+			],
+			"isBackground": true,
+			"group": "build"
+		},
+		{
+			"label": "Diagnose Ketik app startup",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d ketik-lda-project\\ketik-news-db && echo ====START==== && python --version && if exist .env (echo ENV_EXISTS) else (echo ENV_MISSING) && if exist .venv\\Scripts\\python.exe (echo VENV_EXISTS) else (echo VENV_MISSING) && echo ====END===="
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Start Ketik LDA server directly",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d ketik-lda-project\\ketik-news-db && if exist .venv\\Scripts\\python.exe (.venv\\Scripts\\python.exe serve.py) else (python serve.py)"
+			],
+			"isBackground": true,
+			"group": "build"
+		},
+		{
+			"label": "Capture Ketik startup log",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d ketik-lda-project\\ketik-news-db && if exist .venv\\Scripts\\python.exe (.venv\\Scripts\\python.exe serve.py > startup.log 2>&1) else (python serve.py > startup.log 2>&1)"
+			],
+			"isBackground": true,
+			"group": "build"
+		},
+		{
+			"label": "Diagnose startup process",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d ketik-lda-project\\ketik-news-db && echo before > startup.log && .venv\\Scripts\\python.exe serve.py >> startup.log 2>&1 & echo %ERRORLEVEL% >> startup.log"
+			],
+			"isBackground": false,
+			"group": "build"
+		}
+	]
+}

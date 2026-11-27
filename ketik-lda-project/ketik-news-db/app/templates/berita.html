@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Berita · Ketik Media DB{% endblock %}
+{% block content %}
+<h1>Eksplorasi Berita</h1>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Cari kata di judul" maxlength="100">
+  <select name="kanal">
+    <option value="">Semua kanal</option>
+    {% for k in kanal_opsi %}<option value="{{ k.id }}" {{ 'selected' if kanal == k.id }}>{{ k.nama }}</option>{% endfor %}
+  </select>
+  <select name="tahun">
+    <option value="">Semua tahun</option>
+    {% for y in tahun_opsi %}<option value="{{ y }}" {{ 'selected' if tahun == y }}>{{ y }}</option>{% endfor %}
+  </select>
+  {% if topik_opsi %}<select name="topik">
+    <option value="">Semua topik</option>
+    {% for t in topik_opsi %}<option value="{{ t.topic_id }}" {{ 'selected' if topik == t.topic_id }}>{{ t.nama }}</option>{% endfor %}
+  </select>{% endif %}
+  <button type="submit" class="primary">Terapkan</button>
+</form>
+<p class="muted">{{ total|rb }} berita ditemukan · halaman {{ page }} dari {{ pages }}</p>
+<table>
+  <thead><tr><th>Terbit</th><th>Judul</th><th>Kanal</th><th>Topik</th><th class="num">Views</th></tr></thead>
+  <tbody>
+  {% for b in items %}
+    <tr>
+      <td class="nowrap">{{ b.published_at }}</td>
+      <td><a href="{{ url_for('main.berita_detail', pid=b.id) }}">{{ b.title }}</a></td>
+      <td>{{ b.kanal }}</td>
+      <td>{% if b.topik_nama %}<a href="{{ url_for('main.topik_detail', tid=b.topic_id) }}">{{ b.topik_nama }}</a>{% else %}<span class="muted">-</span>{% endif %}</td>
+      <td class="num">{{ (b.views or 0)|rb }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">Tidak ada berita yang cocok.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<nav class="pager">
+  {% set args = {'q': q, 'kanal': kanal or '', 'tahun': tahun or '', 'topik': '' if topik is none else topik} %}
+  {% if page > 1 %}<a href="{{ url_for('main.berita_list', page=page-1, **args) }}">&laquo; Sebelumnya</a>{% endif %}
+  {% if page < pages %}<a href="{{ url_for('main.berita_list', page=page+1, **args) }}">Berikutnya &raquo;</a>{% endif %}
+</nav>
+{% endblock %}

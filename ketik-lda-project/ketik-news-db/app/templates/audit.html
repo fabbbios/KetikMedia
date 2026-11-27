@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Log Audit · Ketik Media DB{% endblock %}
+{% block content %}
+<h1>Log Audit (200 terakhir)</h1>
+<table>
+  <thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Detail</th><th>IP</th></tr></thead>
+  <tbody>{% for l in logs %}
+    <tr><td class="nowrap">{{ l.created_at }}</td><td>{{ l.username or '-' }}</td><td>{{ l.action }}</td><td>{{ l.detail or '' }}</td><td>{{ l.ip or '' }}</td></tr>
+  {% else %}<tr><td colspan="5">Belum ada catatan.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,9 @@
+# Dependensi pipeline LDA (dijalankan di laptop/VM, bukan di container web). Disarankan Python 3.12 atau 3.13.
+SQLAlchemy>=2.0,<3
+PyMySQL>=1.1,<2
+cryptography>=42
+python-dotenv>=1.0
+pandas>=2.2
+numpy>=1.26
+gensim>=4.3
+Sastrawi>=1.0.1

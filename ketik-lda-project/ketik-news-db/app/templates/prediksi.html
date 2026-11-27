@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Prediksi Topik · Ketik Media DB{% endblock %}
+{% block content %}
+<h1>Prediksi Topik Berita Baru</h1>
+<p class="muted">Model LDA yang sama dengan model aktif dipakai langsung di sini. Tempel judul dan isi berita, lalu lihat topik yang paling cocok. Teks tidak disimpan; hanya jumlah karakternya yang dicatat di log audit.</p>
+<form class="card" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Teks berita (maks. {{ maks|rb }} karakter)
+    <textarea name="teks" rows="9" maxlength="{{ maks }}" required>{{ teks }}</textarea>
+  </label>
+  <button type="submit" class="primary">Prediksi topik</button>
+</form>
+{% if galat %}<p class="alert">{{ galat }}</p>{% endif %}
+{% if hasil %}
+<section class="card">
+  <h2>Hasil ({{ known|rb }} kata dikenal model)</h2>
+  <table class="plain"><tbody>
+  {% for h in hasil %}<tr><td><a href="{{ url_for('main.topik_detail', tid=h.topic_id) }}">{{ h.nama }}</a></td><td class="bar"><span class="bar-fill w{{ h.lebar }}"></span></td><td class="num">{{ h.persen }}%</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="muted">Lima topik teratas. Topik pertama adalah topik dominan.</p>
+</section>
+{% endif %}
+{% endblock %}

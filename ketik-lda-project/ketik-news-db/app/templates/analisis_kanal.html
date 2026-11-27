@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Topik per Kanal · Ketik Media DB{% endblock %}
+{% block content %}
+<h1>Topik Berdasarkan Kanal</h1>
+{% if kanal_rows %}
+<p class="muted">Setiap sel = persentase berita kanal tersebut yang topik dominannya adalah topik di kolom (baris berjumlah 100%). Warna lebih pekat = porsi lebih besar. Cetak tebal = topik dominan kanal. Maksimal 25 kanal terbesar.</p>
+<div class="scroll">
+<table class="heat">
+  <thead><tr><th>Kanal</th><th class="num">Berita</th>{% for t in topics %}<th class="num" title="{{ t.nama }}">T{{ t.topic_id }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in kanal_rows %}
+    <tr><td>{{ r.kanal }}</td><td class="num">{{ r.total|rb }}</td>
+    {% for c in r.cells %}<td class="num h{{ c.bin }}{{ ' dom' if c.dom }}">{{ c.persen }}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+<section class="card">
+  <h2>Keterangan topik</h2>
+  <ul>{% for t in topics %}<li><strong>T{{ t.topic_id }}</strong> · <a href="{{ url_for('main.topik_detail', tid=t.topic_id) }}">{{ t.nama }}</a> <span class="muted">— {{ t.kata }}</span></li>{% endfor %}</ul>
+</section>
+{% else %}
+<section class="card"><p>Belum ada hasil LDA yang dimuat (lihat README).</p></section>
+{% endif %}
+{% endblock %}

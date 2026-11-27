@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Ketik Media DB{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+  <div>
+    <p class="eyebrow">PUSAT ANALISIS KETIK.COM</p>
+    <h1>Analisis pemberitaan</h1>
+    <p class="dashboard-subtitle">Pantau topik, kanal, dan pola waktu publikasi dalam satu ruang kerja.</p>
+  </div>
+  <a class="period-chip" href="{{ url_for('main.berita_list') }}"><span class="period-dot"></span>Dataset terhubung</a>
+</section>
+<section class="feature-banner">
+  <div class="summary-main">
+    <p class="banner-kicker">DATASET KETIK.COM</p>
+    <h2>Ringkasan publikasi</h2>
+    <div class="summary-range">
+      <span>PERIODE DATA</span>
+      <strong>{% if berita.awal %}{{ berita.awal.strftime('%d %b %Y') if berita.awal.strftime is defined else berita.awal }} — {{ berita.akhir.strftime('%d %b %Y') if berita.akhir.strftime is defined else berita.akhir }}{% else %}Belum tersedia{% endif %}</strong>
+    </div>
+    <p class="summary-volume"><strong>{{ berita.total_data|rb }}</strong> data tersimpan <span>·</span> <strong>{{ berita.n|rb }}</strong> berita terbit <span>·</span> <strong>{{ berita.kanal|rb }}</strong> kanal</p>
+  </div>
+  <div class="summary-model">
+    <div class="summary-model-head">
+      <div><span class="summary-label">MODEL LDA</span><strong>Run #{{ run.run_id if run else '—' }}</strong></div>
+      <span class="status-pill {{ 'status-pending' if not run else '' }}">{{ 'Aktif' if run else 'Belum aktif' }}</span>
+    </div>
+    <div class="summary-stats">
+      <div><span>Topik</span><strong>{{ run.num_topics if run else '—' }}</strong></div>
+      <div><span>Koherensi c_v</span><strong>{{ '%.3f'|format(run.coherence_cv) if run and run.coherence_cv is not none else '—' }}</strong></div>
+      <div><span>Berita dianalisis</span><strong>{{ dianalisis|rb if run else '—' }}</strong><small>{{ '%.1f'|format(cakupan) ~ '% dari berita terbit' if run else 'menunggu model aktif' }}</small></div>
+    </div>
+    <a class="summary-action" href="{{ url_for('main.evaluasi') }}">Lihat evaluasi model <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+<section class="kpis dashboard-kpis" aria-label="Ringkasan data">
+  <article class="kpi kpi-blue"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="kpi-label">Berita terbit</span><strong class="kpi-n">{{ berita.n|rb }}</strong><span class="kpi-foot">dalam dataset</span></article>
+  <article class="kpi kpi-teal"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="kpi-label">Kanal</span><strong class="kpi-n">{{ berita.kanal|rb }}</strong><span class="kpi-foot">kategori pemberitaan</span></article>
+  <article class="kpi kpi-violet"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span><span class="kpi-label">Topik LDA</span><strong class="kpi-n">{{ run.num_topics if run else '-' }}</strong><span class="kpi-foot">model aktif</span></article>
+  <article class="kpi kpi-amber"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 12l4 3 7-9"/><path d="M15 6h5v5"/></svg></span><span class="kpi-label">Koherensi c_v</span><strong class="kpi-n">{{ '%.3f'|format(run.coherence_cv) if run and run.coherence_cv is not none else '-' }}</strong><span class="kpi-foot">kualitas keterkaitan topik</span></article>
+</section>
+{% if not run %}
+<section class="model-empty"><span class="model-empty-mark">!</span><div><strong>Model LDA belum tersedia</strong><p>Data berita sudah terhubung. Jalankan pipeline LDA untuk mengisi distribusi topik dan evaluasi model.</p></div><a href="{{ url_for('main.evaluasi') }}">Lihat evaluasi <span aria-hidden="true">↗</span></a></section>
+{% endif %}
+<section class="dashboard-section-heading"><div><p class="eyebrow">DATA & POLA</p><h2>Gambaran publikasi</h2></div><a href="{{ url_for('main.analisis_waktu') }}">Analisis waktu <span aria-hidden="true">↗</span></a></section>
+<div class="dashboard-charts">
+  <section class="chart-panel chart-panel-wide"><div class="panel-heading"><div><span class="panel-index">01</span><h2>Berita per bulan</h2></div><span class="panel-caption">Jumlah publikasi</span></div><canvas id="c-bulan" height="160"></canvas></section>
+  <section class="chart-panel"><div class="panel-heading"><div><span class="panel-index panel-index-teal">02</span><h2>10 kanal terbanyak</h2></div><a href="{{ url_for('main.analisis_kanal') }}" aria-label="Buka analisis kanal">↗</a></div><canvas id="c-kanal" height="170"></canvas></section>
+  {% if run %}<section class="chart-panel"><div class="panel-heading"><div><span class="panel-index panel-index-violet">03</span><h2>Topik dominan</h2></div><a href="{{ url_for('main.topik') }}" aria-label="Buka daftar topik">↗</a></div><canvas id="c-topik" height="170"></canvas></section>{% endif %}
+</div>
+<section class="dashboard-section-heading feature-section-heading"><div><p class="eyebrow">LANJUTKAN</p><h2>Jelajahi fitur analisis</h2></div></section>
+<div class="feature-links">
+  <a href="{{ url_for('main.berita_list') }}"><span class="feature-link-icon feature-link-blue">01</span><span><strong>Eksplorasi berita</strong><small>Cari dan telusuri data publikasi</small></span><b aria-hidden="true">↗</b></a>
+  <a href="{{ url_for('main.analisis_kanal') }}"><span class="feature-link-icon feature-link-teal">02</span><span><strong>Analisis per kanal</strong><small>Bandingkan distribusi topik</small></span><b aria-hidden="true">↗</b></a>
+  <a href="{{ url_for('main.analisis_waktu') }}"><span class="feature-link-icon feature-link-violet">03</span><span><strong>Analisis per waktu</strong><small>Amati pola tanggal publikasi</small></span><b aria-hidden="true">↗</b></a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

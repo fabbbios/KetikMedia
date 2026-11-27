@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ketik Media DB{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'login-page' if request.endpoint == 'main.login' else '' }}">
+{% if request.endpoint == 'main.login' %}
+<main class="login-layout">
+{% else %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('main.dashboard') }}" aria-label="Ketik Media, dashboard">
+      <img src="{{ url_for('static', filename='ketik-logo.png') }}" alt="Ketik Media Kolaborasi Indonesia">
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <p class="nav-label">Ruang kerja</p>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard
+      </a>
+      <a class="nav-link {{ 'is-active' if request.endpoint in ['main.berita_list', 'main.berita_detail'] }}" href="{{ url_for('main.berita_list') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4M6 8h.01"/></svg>Berita
+      </a>
+      <a class="nav-link {{ 'is-active' if request.endpoint in ['main.topik', 'main.topik_detail'] }}" href="{{ url_for('main.topik') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Topik LDA
+      </a>
+      <p class="nav-label nav-label-spaced">Analisis</p>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'main.analisis_kanal' }}" href="{{ url_for('main.analisis_kanal') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Per Kanal
+      </a>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'main.analisis_waktu' }}" href="{{ url_for('main.analisis_waktu') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Per Waktu
+      </a>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'main.prediksi' }}" href="{{ url_for('main.prediksi') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>Prediksi Topik
+      </a>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'main.evaluasi' }}" href="{{ url_for('main.evaluasi') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 16v-5M13 16V7M18 16V9"/></svg>Evaluasi Model
+      </a>
+      {% if g.user and g.user.role == 'admin' %}
+      <p class="nav-label nav-label-spaced">Administrasi</p>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'main.audit_view' }}" href="{{ url_for('main.audit_view') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l3 3v15H4V3h3Z"/><path d="M8 11h8M8 15h8M8 7h5"/></svg>Log Audit
+      </a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <span class="connection-dot"></span><span>Data Ketik.com</span>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <form class="global-search" method="get" action="{{ url_for('main.berita_list') }}" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input type="search" name="q" placeholder="Cari berita, kanal, atau kata kunci..." aria-label="Cari berita">
+        <button type="submit">Cari</button>
+      </form>
+      <div class="workspace-user">
+        <span class="user-avatar">{{ (g.user.username[:1] if g.user else 'K')|upper }}</span>
+        <span class="user-copy"><strong>{{ g.user.username if g.user else 'Pengunjung' }}</strong><small>Akses lokal</small></span>
+      </div>
+    </header>
+    <div class="workspace-grid">
+      <main class="page-content">
+{% endif %}
+{% block content %}{% endblock %}
+{% if request.endpoint == 'main.login' %}
+      </main>
+{% else %}
+      </main>
+      <aside class="insight-rail" aria-label="Panel ringkasan">
+        <section class="rail-profile">
+          <div class="rail-profile-top"><span>AKUN LOKAL</span><span class="profile-menu" aria-hidden="true">•••</span></div>
+          <div class="rail-avatar">{{ (g.user.username[:1] if g.user else 'K')|upper }}</div>
+          <h2>{{ g.user.username if g.user else 'Pengunjung' }}</h2>
+          <p>Ruang analisis pemberitaan<br>Ketik.com</p>
+        </section>
+        <section class="rail-section">
+          <div class="rail-section-heading"><h2>Model aktif</h2><a href="{{ url_for('main.evaluasi') }}" aria-label="Buka evaluasi model">↗</a></div>
+          {% if run is defined and run %}
+          <div class="model-summary"><strong>{{ run.num_topics }}</strong><span>topik</span></div>
+          <p class="rail-muted">Koherensi c_v <strong>{{ '%.3f'|format(run.coherence_cv) if run.coherence_cv is not none else '-' }}</strong></p>
+          {% else %}
+          <p class="rail-muted">Ringkasan model dan evaluasi tersedia pada menu Evaluasi Model.</p>
+          {% endif %}
+        </section>
+        <section class="rail-section rail-links">
+          <h2>Jelajahi analisis</h2>
+          <a href="{{ url_for('main.analisis_kanal') }}"><span class="rail-link-mark mark-blue">K</span><span><strong>Per kanal</strong><small>Bandingkan kategori berita</small></span><b>›</b></a>
+          <a href="{{ url_for('main.analisis_waktu') }}"><span class="rail-link-mark mark-teal">W</span><span><strong>Per waktu</strong><small>Lihat pola publikasi</small></span><b>›</b></a>
+          <a href="{{ url_for('main.topik') }}"><span class="rail-link-mark mark-lilac">T</span><span><strong>Topik LDA</strong><small>Eksplorasi hasil model</small></span><b>›</b></a>
+        </section>
+        <div class="rail-note"><span class="rail-note-icon">i</span><p>Analisis topik berdasarkan kanal dan waktu publikasi.</p></div>
+      </aside>
+    </div>
+    <footer>Analisis topik pemberitaan Ketik.com · Proyek Basis Data</footer>
+  </div>
+</div>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

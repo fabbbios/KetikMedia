@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Topik · Ketik Media DB{% endblock %}
+{% block content %}
+<h1>Topik Hasil LDA</h1>
+{% if topics %}
+<p class="muted">Model aktif: {{ run.num_topics }} topik, {{ run.n_docs|rb }} berita, koherensi c_v {{ '%.3f'|format(run.coherence_cv) if run.coherence_cv is not none else '-' }}. Setiap berita dihitung ke satu topik dominan.</p>
+<table>
+  <thead><tr><th>#</th><th>Topik</th><th>Kata kunci teratas</th><th class="num">Berita</th><th class="num">%</th></tr></thead>
+  <tbody>{% for t in topics %}
+    <tr><td>{{ t.topic_id }}</td><td><a href="{{ url_for('main.topik_detail', tid=t.topic_id) }}">{{ t.nama }}</a></td><td>{{ t.kata }}</td><td class="num">{{ t.jumlah|rb }}</td><td class="num">{{ t.persen }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% else %}
+<section class="card"><p>Belum ada hasil LDA di database. Jalankan pipeline lalu <code>python pipeline/04_load_results.py</code> (lihat README).</p></section>
+{% endif %}
+{% endblock %}

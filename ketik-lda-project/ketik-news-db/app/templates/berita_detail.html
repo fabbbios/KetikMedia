@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · Ketik Media DB{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.berita_list') }}">&laquo; Kembali ke daftar</a></p>
+<article class="card">
+  <h1>{{ post.title }}</h1>
+  <p class="muted">{{ post.kanal }} · {{ post.published_at }} · {{ (post.views or 0)|rb }} views</p>
+  {% if post.caption %}<p><em>{{ post.caption }}</em></p>{% endif %}
+  {% for para in teks.split('\n') if para.strip() %}<p>{{ para }}</p>{% endfor %}
+</article>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Tag</h2>
+    {% if tags %}<p>{% for t in tags %}<span class="chip">{{ t }}</span>{% endfor %}</p>{% else %}<p class="muted">Tidak ada tag.</p>{% endif %}
+    <h2>Foto ({{ fotos|length }})</h2>
+    <ul>{% for f in fotos %}<li><code>{{ f.filename }}</code>{% if f.caption %} — {{ f.caption }}{% endif %}</li>{% else %}<li class="muted">Tidak ada foto.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <h2>Berita terkait</h2>
+    <ul>{% for r in terkait %}<li><a href="{{ url_for('main.berita_detail', pid=r.id) }}">{{ r.title }}</a></li>{% else %}<li class="muted">Tidak ada relasi.</li>{% endfor %}</ul>
+    <h2>Topik LDA</h2>
+    {% for t in topik %}<p>{% if t.dominan %}<strong>{% endif %}<a href="{{ url_for('main.topik_detail', tid=t.topic_id) }}">{{ t.nama }}</a>{% if t.dominan %}</strong> (dominan){% endif %} · {{ t.persen }}%</p>{% else %}<p class="muted">Belum dianalisis model aktif.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
