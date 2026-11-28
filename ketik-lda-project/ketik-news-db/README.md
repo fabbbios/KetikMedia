@@ -24,10 +24,11 @@ MySQL (ketik_media)  ──►  pipeline/ (Python)  ──►  tabel lda_* di My
 | `pipeline/` | Pipeline ETL + LDA: ambil (Extract) → praproses (Transform) → latih → muat (Load); `run_all.py` menjalankan semuanya |
 | `app/` | Aplikasi Flask (dashboard, topik, analisis kanal & waktu, evaluasi, **prediksi topik berita baru**, log audit) |
 | `scripts/` | `create_user.py` (buat akun login), `backup.sh` (backup harian) |
-| `tests/` | 14 pengujian otomatis (pytest) |
+| `tests/` | Pengujian otomatis aplikasi, prediksi, dan konfigurasi database (pytest) |
 | `docs/` | Panduan pemula, deploy, ERD, kerangka laporan, **pemetaan ke RPS Basis Data dan Deployment Aplikasi** |
 | `serve.py`, `jalankan_aplikasi.bat`, `deploy/` | Menjalankan dan men-deploy aplikasi tanpa Docker |
-| `Dockerfile`, `docker-compose.yml`, `Caddyfile` | Pilihan deployment dengan Docker (opsional) |
+| `Dockerfile`, `docker-compose.yml`, `Caddyfile` | Pilihan deployment dengan Docker |
+| `docs/DEPLOY_RAILWAY.md` | Panduan deploy ke Railway |
 
 ## A. Persiapan database (sekali saja)
 
@@ -94,7 +95,11 @@ python serve.py
 
 Buka http://127.0.0.1:8000 dan masuk. Halaman **Prediksi Topik** memakai model hasil langkah 3 (folder `pipeline/models/`), jadi jalankan pipeline dulu. Untuk seterusnya cukup klik dua kali **`jalankan_aplikasi.bat`**. Akun `--role viewer` hanya bisa melihat; `admin` juga bisa membuka **Log Audit**.
 
-## D. Deployment (tanpa Docker)
+## Deployment ke Railway
+
+Ikuti [panduan deploy Railway](docs/DEPLOY_RAILWAY.md). Railway menggunakan service MySQL terpisah; aplikasi membaca `MYSQL_URL` atau variabel koneksi MySQL Railway, dan mendengarkan port yang disediakan melalui `PORT`.
+
+## E. Deployment (tanpa Docker)
 
 Lihat **`docs/DEPLOY_TANPA_DOCKER.md`**: Jalur 1 (di laptop, + alamat sementara), Jalur 2 (Cloud VM Ubuntu dengan skrip `deploy/`). Docker (`docker-compose.yml`, `docs/DEPLOY_CLOUD_VM.md`) tetap disertakan sebagai pilihan tambahan, tidak wajib.
 

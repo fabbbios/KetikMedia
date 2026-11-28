@@ -1,6 +1,6 @@
 # Deploy ke Cloud VM dengan Docker
 
-> Pilihan tambahan. Halaman **Prediksi Topik** belum didukung di image Docker ini (butuh gensim dan folder model); gunakan jalur tanpa Docker bila ingin fitur itu.
+Image Docker menyertakan dependensi dan berkas model untuk halaman **Prediksi Topik**.
 
 Hasil: aplikasi bisa dibuka dari internet lewat alamat IP atau domain, dengan database MySQL di container yang tidak terbuka ke luar.
 

@@ -90,6 +90,9 @@ def logout():
 @bp.get("/healthz")
 def healthz():
     db.one("SELECT 1 AS ok")
+    db.one("SELECT 1 FROM app_users LIMIT 0")
+    db.one("SELECT 1 FROM v_berita LIMIT 0")
+    db.one("SELECT 1 FROM v_lda_aktif LIMIT 0")
     return {"status": "ok"}
 
 

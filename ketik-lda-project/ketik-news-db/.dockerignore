@@ -1,11 +1,14 @@
 .env
 .git
 .venv
+.venv_old
 __pycache__
 *.pyc
 tests
 docs
 db
+pipeline/data
+pipeline/outputs
 backups
 *.sql
 *.sql.gz

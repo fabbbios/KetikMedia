@@ -9,10 +9,15 @@ import argparse
 import getpass
 import os
 import sys
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from werkzeug.security import generate_password_hash
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.database_config import database_url_from_env, normalize_database_url
 
 
 def main():
@@ -29,7 +34,12 @@ def main():
     if password != getpass.getpass("Ulangi password: "):
         sys.exit("Password tidak sama.")
 
-    engine = create_engine(os.environ["DATABASE_URL"])
+    database_url = os.environ.get("DATABASE_URL", "").strip()
+    database_url = normalize_database_url(database_url) if database_url else database_url_from_env()
+    if not database_url:
+        raise RuntimeError("Atur DATABASE_URL atau variabel koneksi MySQL Railway terlebih dahulu.")
+
+    engine = create_engine(database_url)
     with engine.begin() as conn:
         exists = conn.execute(text("SELECT id FROM app_users WHERE username = :u"), {"u": args.username}).first()
         if exists and not args.reset:

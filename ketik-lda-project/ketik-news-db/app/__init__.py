@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from .database_config import database_url_from_env, normalize_database_url
+
 
 def create_app(test_config=None):
     load_dotenv()
@@ -21,9 +23,18 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    for key in ("SECRET_KEY", "DATABASE_URL"):
-        if not app.config[key]:
-            raise RuntimeError(f"Variabel {key} belum diisi (lihat .env.example).")
+    if app.config["DATABASE_URL"]:
+        app.config["DATABASE_URL"] = normalize_database_url(app.config["DATABASE_URL"])
+    else:
+        app.config["DATABASE_URL"] = database_url_from_env()
+
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("Variabel SECRET_KEY belum diisi (lihat .env.example).")
+    if not app.config["DATABASE_URL"]:
+        raise RuntimeError(
+            "Koneksi database belum diatur. Isi DATABASE_URL, MYSQL_URL, atau "
+            "variabel MySQL Railway (lihat .env.example)."
+        )
 
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
